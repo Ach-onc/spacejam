@@ -1,0 +1,4 @@
+@font-face { font-family: Unbounded; src: url(data:font/woff2;base64,UNBOUNDED) format('woff2'); font-weight: 200 900; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #1c0850; color: #fff; font-family: Unbounded, sans-serif; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
