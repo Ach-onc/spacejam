@@ -39,6 +39,8 @@ export class Stage {
     for (const r of this.ribbons) { r.a.removeFromParent(); r.b.removeFromParent(); r.a.geometry.dispose(); r.b.geometry.dispose(); } this.ribbons = map.items.filter(o => o.kind === 'ribbon').map(o => this.makeRibbon(o));
     this.dress(song, path, rng(seed + 5));
   }
+  // draw one of everything where nobody can see it, so nothing has to be prepared mid-song
+  warm(render) { const f = newFrame(); for (const k in this.pool) { const p = this.pool[k]; p.begin(); p.add(f, 0, -500, 0, null, 1, 1, 1, WHITE, 1); p.end(); } for (const r of this.ribbons) r.a.visible = r.b.visible = true; this.trail.visible = true; render(); for (const r of this.ribbons) r.a.visible = r.b.visible = false; }
   reset() { for (const o of this.map.items) { o.done = 0; o.armed = undefined; o.tiles = null; o.next = 0; o.held = 0; o.on = false; o.lost = false; } this.bits.length = 0; this.debris.length = 0; this.hist.length = 0; }
   makeRibbon(o) {
     const s0 = this.path.sAt(o.t), s1 = this.path.sAt(o.end), n = Math.max(6, Math.ceil((s1 - s0) / 1.6)), J = 10, out = [1, -1].map(flip => { const P = [], N = [], S = [], C = [], I = [], c1 = new THREE.Color();
@@ -86,7 +88,7 @@ export class Stage {
       else if (d.kind === 'bar') { const e = song.pulseAt(d.band, t - Math.max(0, d.s - s) * .0012), h = (1.2 + 11 * Math.pow(clamp(e), 1.6)) * z; p.bar.add(_f, d.x, d.y, 0, null, k, h, k, d.color, 1, .10 + e * e * .9, .15, .05); } }
     // --- things you play
     const L = this.map.items; let i1 = L.length; while (i1 > 0 && L[i1 - 1].at > s + far) i1--;
-    for (let i = i1 - 1; i >= 0; i--) { const n = L[i]; if (n.at < s - 16) { if (n.at < s - 400) break; continue; } if (n.done === 1) continue; const z = zoom(n.at - s), beat = 1 + kick * .10; if (z < .01) continue; frameAt(path, n.at, _f); const dim = n.done === 2 ? .35 : 1;
+    for (let i = i1 - 1; i >= 0; i--) { const n = L[i]; if (n.at < s - 16) { if (n.at < s - 400) break; continue; } if (n.done === 1) continue; const z = zoom(n.at - s), beat = (1 + kick * .10) * (1 + clamp((n.at - s) / 600) * 1.1); if (z < .01) continue; frameAt(path, n.at, _f); const dim = n.done === 2 ? .35 : 1;
       if (n.kind === 'note') { const b = 1.3 * z * beat, w = 1 + Math.sin(time * 5 + n.id) * .04; p.shell.add(_f, n.x, n.y, 0, null, b * w, b * (2 - w), b, WHITE, 1, .02, 0, .0, .92); const c = .74 * z * beat; p.core.add(_f, n.x, n.y, 0, null, c, c, c, n.color, 1, (.75 + kick * .7) * dim, .1, .04); }
       else if (n.kind === 'hoop') { const a = time * .8 + n.id, b = 2.55 * z * beat; p.hoop.add(_f, n.x, n.y, 0, turn(0, 0, a, _q), b, b, b * 1.5, n.color, 1, (1.0 + kick) * dim, .2, .04); p.hoop.add(_f, n.x, n.y, 0, null, b * .8, b * .8, b * .8, WHITE, 1, .5 * dim, .3, .04); const c = .5 * z; p.core.add(_f, n.x, n.y, 0, null, c, c, c, n.color, 1, .9 * dim, .1, .04); }
       else if (n.kind === 'glass') { this.tilesOf(n); const near = clamp(1 - (n.at - s) / 160), left = n.t - t; if (o.next === n && left < 1.5 && left > -.12) { const b = lerp(2.4, 9.5, clamp(left / 1.5)); p.hoop.add(_f, o.shipX || 0, o.shipY || 3, -1.5, null, b, b, b, WHITE, 1, 1.2 + 2 * clamp(1 - left * 2), 0, .1); p.hoop.add(_f, o.shipX || 0, o.shipY || 3, -1.5, null, 2.4, 2.4, 2.4, SPEC[7], 1, 1.4, 0, .1); } for (const q of n.tiles) p.tile.add(_f, q.x, q.y, 0, null, z, z, z, q.color, .42 + .3 * near, .30 + .8 * near * (.4 + .6 * Math.sin(time * 16) ** 2) + kick * .3, .1, .02, .35); }
