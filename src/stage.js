@@ -14,7 +14,7 @@ const far = 600, _f = newFrame(), _g = newFrame(), _q = new Array(9), _c = new T
 
 export class Stage {
   constructor(scene, mirror) {
-    this.scene = scene; this.mirror = mirror; const P = (g, n, o) => new Pool(g, n, scene, mirror, o), sph = new THREE.SphereGeometry(1, 28, 18);
+    this.scene = scene; this.mirror = mirror; const P = (g, n, o) => new Pool(g, n, scene, mirror, o), sph = new THREE.SphereGeometry(1, 24, 14);
     const stripes = 'base = mix(base, vec3(1., .07, .28), STR); glow += STR * (.55 + uKick * .8);', cane = 'float STR = smoothstep(-.08, .08, sin(vL.y * 5.5 + atan(vL.z, vL.x) * 2.) - .35);', jaw = 'float STR = smoothstep(-.06, .06, sin(vL.y * 7. + sin(vL.x * 2.4 + vL.z * 2.) * .8) - .35);';
     this.pool = {
       core: P(sph, 220), hoop: P(new THREE.TorusGeometry(1, .075, 14, 56), 70), tile: P(roundBox(.62, .8, .08, .08), 420, { transparent: true, order: 4 }), jaw: P(sph, 60, { paint: jaw + stripes }), cane: P(new THREE.CapsuleGeometry(1, 9, 8, 24).translate(0, 4.6, 0), 60, { paint: cane + stripes }),
@@ -39,10 +39,10 @@ export class Stage {
     for (const r of this.ribbons) { r.a.removeFromParent(); r.b.removeFromParent(); r.a.geometry.dispose(); r.b.geometry.dispose(); } this.ribbons = map.items.filter(o => o.kind === 'ribbon').map(o => this.makeRibbon(o));
     this.dress(song, path, rng(seed + 5));
   }
-  reset() { for (const o of this.map.items) { o.done = 0; o.tiles = null; o.next = 0; o.held = 0; o.on = false; o.lost = false; } this.bits.length = 0; this.debris.length = 0; this.hist.length = 0; }
+  reset() { for (const o of this.map.items) { o.done = 0; o.armed = undefined; o.tiles = null; o.next = 0; o.held = 0; o.on = false; o.lost = false; } this.bits.length = 0; this.debris.length = 0; this.hist.length = 0; }
   makeRibbon(o) {
     const s0 = this.path.sAt(o.t), s1 = this.path.sAt(o.end), n = Math.max(6, Math.ceil((s1 - s0) / 1.6)), J = 10, out = [1, -1].map(flip => { const P = [], N = [], S = [], C = [], I = [], c1 = new THREE.Color();
-      for (let i = 0; i <= n; i++) { const s = lerp(s0, s1, i / n), t = this.path.tAt(s), p = ribbonAt(o, t); frameAt(this.path, s, _f); pitchColor(p.x, c1); const cap = Math.sqrt(clamp(Math.min(i, n - i) / 2.2, .02, 1)), rx = .46 * cap, ry = .2 * cap; for (let j = 0; j < J; j++) { const a = j / J * Math.PI * 2, cx = Math.cos(a), cy = Math.sin(a), l = Math.hypot(cx / rx, cy / ry); for (let c = 0; c < 3; c++) { P.push(_f.p[c] + _f.r[c] * (p.x + cx * rx) + _f.u[c] * (p.y + cy * ry) * flip); N.push(_f.r[c] * cx / rx / l + _f.u[c] * cy / ry / l * flip); } S.push(s); C.push(c1.r, c1.g, c1.b); if (i < n) { const a0 = i * J + j, b0 = i * J + (j + 1) % J; I.push(a0, b0, a0 + J, b0, b0 + J, a0 + J); } } }
+      for (let i = 0; i <= n; i++) { const s = lerp(s0, s1, i / n), t = this.path.tAt(s), p = ribbonAt(o, t); frameAt(this.path, s, _f); pitchColor(p.x, c1); const cap = Math.sqrt(clamp(Math.min(i, n - i) / 2.2, .02, 1)), rx = .72 * cap, ry = .26 * cap; for (let j = 0; j < J; j++) { const a = j / J * Math.PI * 2, cx = Math.cos(a), cy = Math.sin(a), l = Math.hypot(cx / rx, cy / ry); for (let c = 0; c < 3; c++) { P.push(_f.p[c] + _f.r[c] * (p.x + cx * rx) + _f.u[c] * (p.y + cy * ry) * flip); N.push(_f.r[c] * cx / rx / l + _f.u[c] * cy / ry / l * flip); } S.push(s); C.push(c1.r, c1.g, c1.b); if (i < n) { const a0 = i * J + j, b0 = i * J + (j + 1) % J; I.push(a0, b0, a0 + J, b0, b0 + J, a0 + J); } } }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(S, 1)); g.setAttribute('aC', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); const m = new THREE.Mesh(g, this.ribM[flip > 0 ? 0 : 1]); m.frustumCulled = false; m.visible = false; (flip > 0 ? this.scene : this.mirror).add(m); return m; });
     return { o, a: out[0], b: out[1], s0, s1 };
   }
@@ -87,9 +87,9 @@ export class Stage {
     // --- things you play
     const L = this.map.items; let i1 = L.length; while (i1 > 0 && L[i1 - 1].at > s + far) i1--;
     for (let i = i1 - 1; i >= 0; i--) { const n = L[i]; if (n.at < s - 16) { if (n.at < s - 400) break; continue; } if (n.done === 1) continue; const z = zoom(n.at - s), beat = 1 + kick * .10; if (z < .01) continue; frameAt(path, n.at, _f); const dim = n.done === 2 ? .35 : 1;
-      if (n.kind === 'note') { const b = 1.02 * z * beat, w = 1 + Math.sin(time * 5 + n.id) * .04; p.shell.add(_f, n.x, n.y, 0, null, b * w, b * (2 - w), b, WHITE, 1, .02, 0, .0, .92); const c = .56 * z * beat; p.core.add(_f, n.x, n.y, 0, null, c, c, c, n.color, 1, (.75 + kick * .7) * dim, .1, .04); }
+      if (n.kind === 'note') { const b = 1.3 * z * beat, w = 1 + Math.sin(time * 5 + n.id) * .04; p.shell.add(_f, n.x, n.y, 0, null, b * w, b * (2 - w), b, WHITE, 1, .02, 0, .0, .92); const c = .74 * z * beat; p.core.add(_f, n.x, n.y, 0, null, c, c, c, n.color, 1, (.75 + kick * .7) * dim, .1, .04); }
       else if (n.kind === 'hoop') { const a = time * .8 + n.id, b = 2.55 * z * beat; p.hoop.add(_f, n.x, n.y, 0, turn(0, 0, a, _q), b, b, b * 1.5, n.color, 1, (1.0 + kick) * dim, .2, .04); p.hoop.add(_f, n.x, n.y, 0, null, b * .8, b * .8, b * .8, WHITE, 1, .5 * dim, .3, .04); const c = .5 * z; p.core.add(_f, n.x, n.y, 0, null, c, c, c, n.color, 1, .9 * dim, .1, .04); }
-      else if (n.kind === 'glass') { this.tilesOf(n); const near = clamp(1 - (n.at - s) / 160); for (const q of n.tiles) p.tile.add(_f, q.x, q.y, 0, null, z, z, z, q.color, .42 + .3 * near, .30 + .8 * near * (.4 + .6 * Math.sin(time * 16) ** 2) + kick * .3, .1, .02, .35); }
+      else if (n.kind === 'glass') { this.tilesOf(n); const near = clamp(1 - (n.at - s) / 160), left = n.t - t; if (o.next === n && left < 1.5 && left > -.12) { const b = lerp(2.4, 9.5, clamp(left / 1.5)); p.hoop.add(_f, o.shipX || 0, o.shipY || 3, -1.5, null, b, b, b, WHITE, 1, 1.2 + 2 * clamp(1 - left * 2), 0, .1); p.hoop.add(_f, o.shipX || 0, o.shipY || 3, -1.5, null, 2.4, 2.4, 2.4, SPEC[7], 1, 1.4, 0, .1); } for (const q of n.tiles) p.tile.add(_f, q.x, q.y, 0, null, z, z, z, q.color, .42 + .3 * near, .30 + .8 * near * (.4 + .6 * Math.sin(time * 16) ** 2) + kick * .3, .1, .02, .35); }
       else if (n.kind === 'block') { if (n.type === 'ball') { const b = n.r * z; p.jaw.add(_f, n.x, n.y, 0, turn(0, time * 1.5 + n.id, .5, _q), b, b, b, INK, 1, 0, .1, .04); } else p.cane.add(_f, n.x, 0, 0, null, n.r * z, z, n.r * z, INK, 1, 0, .1, .04); } }
     for (const r of this.ribbons) { const v = grow > .98 && r.s1 > s - 6 && r.s0 < s + far - 60; r.a.visible = r.b.visible = v && !r.o.lost; } this.ribU.uFrom.value = s; this.ribU.uOn.value = o.onRibbon ? 1 : 0;
     // --- sparks and glass

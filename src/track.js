@@ -21,7 +21,7 @@ export class Track {
         vec3 n = normalize(N + (vR * g.x + cross(N, vR) * g.y) * .016 * calm); float nv = max(dot(n, V), .0), F = .16 + .84 * pow(1. - nv, 3.2);
         vec2 uv = gl_FragCoord.xy / uRes + g * vec2(.0055, .009) * calm; vec4 m = vec4(0.); float jit = hash(gl_FragCoord.xy); 
         if (uRich > .5) { for (int i = 0; i < 5; i++) { float k = (float(i) + jit) / 5. - .5; m += textureLod(uMirror, uv + vec2(k * .002, k * .022), .8 + abs(k) * 2.2); } m /= 5.; } else m = textureLod(uMirror, uv, 1.);
-        vec3 sky = studio(reflect(-V, n), .10), c = m.rgb + sky * (1. - clamp(m.a, 0., 1.)); c = c * F * vec3(1.0, .95, 1.02); vec3 body = mix(uLow, uTop, .5) * .10; c += body;
+        vec3 sky = min(studio(reflect(-V, n), .10), vec3(2.2)) * mix(1., .42, smoothstep(25., 150., dist)), c = m.rgb + sky * (1. - clamp(m.a, 0., 1.)); c = c * F * vec3(1.0, .95, 1.02); vec3 body = mix(uLow, uTop, .5) * .10; c += body;
         // paint: lanes, beat lines, bar lines
         float near = smoothstep(uFar * .8, 40., dist), bl = line((fract(q + .5) - .5), .005), bar = line(fract(q / 4. + .5) - .5, .0016); float fl = exp(-fract(uBeat) * 4.) * uKick;
         float inner = smoothstep(${WIDTH.toFixed(1)}, 8.2, abs(x)); c += mix(uB, uA, .5 + .5 * sin(q * .39)) * bl * (.35 + .5 * lev) * inner * near; c += vec3(1., .9, 1.) * bar * .75 * inner * near;
