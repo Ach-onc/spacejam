@@ -6,7 +6,7 @@ export const LEVELS = {
   cruise: { name: 'Cruise', rate: 3.0, gap: .45, move: 15, blocks: .55, mortal: true, tall: 3.0, glass: 8 },
   crush: { name: 'Crush', rate: 5.2, gap: .2, move: 23, blocks: 1, mortal: true, tall: 4.4, glass: 8 },
 };
-export const WIN = { perfect: 1.15, good: 2.35, dashPerfect: .075, dashGood: .19 };
+export const WIN = { perfect: 1.35, good: 2.35, dashPerfect: .075, dashGood: .19 };
 
 export function makeMap(song, level, seed) {
   const L = LEVELS[level], R = rng(seed ^ level.length * 7919), beat = 60 / song.bpm, big = song.bpm > 150 ? 2 : 1, items = [], secAt = t => song.sections.findLast(s => t >= s.t) || song.sections[0], endT = song.duration - 1.6;

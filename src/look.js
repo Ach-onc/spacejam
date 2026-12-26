@@ -24,6 +24,8 @@ vec3 studio(vec3 d, float r) {
   float x = abs(l.x) + .15; vec2 q = l.yz / x; vec3 side = l.x < 0. ? uB : uA; c += side * 2.4 * k * pane(q - vec2(.28, .0), vec2(.16, 1.2), s) * smoothstep(0., .25, abs(l.x));
   c += mix(uA, uB, .5 + .5 * l.x) * .55 * exp(-abs(l.y + .02) * 9.); return c;
 }
+// the same light without the overhead lamps, for the road: hills would flare white otherwise
+vec3 roadLight(vec3 d, float r) { vec3 l = uLocal * d, c = skyBase(d) * 1.1; float s = .05 + r * .75, x = abs(l.x) + .15; vec2 q = l.yz / x; c += (l.x < 0. ? uB : uA) * 1.9 * pane(q - vec2(.28, .0), vec2(.16, 1.2), s) * smoothstep(0., .25, abs(l.x)); c += mix(uA, uB, .5 + .5 * l.x) * .4 * exp(-abs(l.y + .02) * 9.); return c; }
 vec3 rainbow(float t) { return .5 + .5 * cos(6.28318 * (t + vec3(0., .33, .67))); }
 vec3 haze(vec3 c, vec3 dir, float dist) { float k = smoothstep(.35, 1., dist / uFar); return mix(c, skyBase(dir) * 1.05, k * k); }
 `;
