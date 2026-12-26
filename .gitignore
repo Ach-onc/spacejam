@@ -1,0 +1,4 @@
+vendor/
+shots/
+__pycache__/
+music/out/*.wav
